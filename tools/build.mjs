@@ -58,8 +58,12 @@ function head({ title, desc, slug }) {
 </head>`;
 }
 
-function header() {
-  const links = [
+function header(top = 'Contabilidade para profissionais de saúde PJ', generic = false) {
+  const links = generic ? [
+    ['#como-funciona', 'Como funciona'],
+    ['#duvidas', 'Dúvidas'],
+    ['#contato', 'Contato']
+  ] : [
     ['/#para-quem', 'Para quem'],
     ['/#servicos', 'Serviços'],
     ['/#como-funciona', 'Como funciona'],
@@ -67,7 +71,7 @@ function header() {
     ['/#contato', 'Contato']
   ];
   const nav = links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('');
-  return `<div class="topbar"><div class="wrap"><span>Contabilidade para profissionais de saúde PJ</span><span class="hide-sm">${HOURS} · 100% online</span></div></div>
+  return `<div class="topbar"><div class="wrap"><span>${top}</span><span class="hide-sm">${HOURS} · 100% online</span></div></div>
 <header class="site" id="siteHeader">
   <div class="wrap nav">
     <a class="brand" href="/"><img src="/logo-cropped.png" alt="Domiric Contábil"></a>
@@ -90,11 +94,11 @@ function faq(items) {
     .join('')}</div>`;
 }
 
-function form(current) {
-  const opts = ['Médico(a)', 'Enfermeiro(a)', 'Anestesista', 'Psicólogo(a)', 'Fisioterapeuta', 'Nutricionista', 'Dentista', 'Outra área da saúde']
+function form(current, generic = false) {
+  const opts = (generic ? ['Prestador(a) de serviços', 'Profissional liberal', 'Comércio', 'Profissional de saúde', 'Outro'] : ['Médico(a)', 'Enfermeiro(a)', 'Anestesista', 'Psicólogo(a)', 'Fisioterapeuta', 'Nutricionista', 'Dentista', 'Outra área da saúde'])
     .map((o) => `<option${current && o.toLowerCase().startsWith(current.singular.toLowerCase()) ? ' selected' : ''}>${o}</option>`)
     .join('');
-  return `<form class="form-card" id="leadForm" data-profession="${current ? current.slug : 'geral'}">
+  return `<form class="form-card" id="leadForm" data-profession="${current ? current.slug : generic ? 'contabilidade-pj' : 'geral'}">
     <h3>Prefere que a gente te chame?</h3>
     <p class="hint">Deixe seus dados e continue a conversa direto no WhatsApp.</p>
     <label for="fName">Nome</label>
@@ -110,33 +114,33 @@ function form(current) {
   </form>`;
 }
 
-function contact(current) {
+function contact(current, generic = false) {
   return `<section id="contato" class="contact">
   <div class="wrap contact-grid">
     <div>
       <span class="eyebrow">Contato</span>
       <h2>Vamos cuidar da contabilidade da sua empresa</h2>
-      <p class="lead">Atendimento 100% online, em todo o Brasil. Fale com a equipe pelo WhatsApp e peça o seu diagnóstico tributário gratuito.</p>
+      <p class="lead">${generic ? 'Atendimento 100% online, para empresas de São Paulo e de todo o Brasil. Fale com a equipe pelo WhatsApp.' : 'Atendimento 100% online, em todo o Brasil. Fale com a equipe pelo WhatsApp e peça o seu diagnóstico tributário gratuito.'}</p>
       <ul class="contact-list">
         <li><strong>WhatsApp</strong><a href="${WA}" target="_blank" rel="noopener" data-loc="contato">${PHONE}</a></li>
         <li><strong>Horário</strong><span>${HOURS}</span></li>
         <li><strong>Instagram</strong><a href="${INSTA}" target="_blank" rel="noopener">@domiric.contabilidade</a></li>
       </ul>
     </div>
-    ${form(current)}
+    ${form(current, generic)}
   </div>
 </section>`;
 }
 
-function footer() {
+function footer(generic = false) {
   const links = professions.map((p) => `<li><a href="/${p.slug}/">${p.singular}s</a></li>`).join('');
   return `<footer>
   <div class="wrap foot-grid">
     <div>
       <img class="foot-logo" src="/logo-cropped.png" alt="Domiric Contábil">
-      <p>Contabilidade, organização financeira e RH terceirizado para profissionais de saúde que atuam como pessoa jurídica. 100% online.</p>
+      <p>${generic ? 'Contabilidade, organização financeira e RH terceirizado para empresas PJ. 100% online.' : 'Contabilidade, organização financeira e RH terceirizado para profissionais de saúde que atuam como pessoa jurídica. 100% online.'}</p>
     </div>
-    <div><h4>Para quem</h4><ul>${links}</ul></div>
+    ${generic ? '' : `<div><h4>Para quem</h4><ul>${links}</ul></div>`}
     <div><h4>Contato</h4><ul>
       <li><a href="${WA}" target="_blank" rel="noopener" data-loc="rodape">WhatsApp ${PHONE}</a></li>
       <li><span>${HOURS}</span></li>
@@ -329,6 +333,92 @@ ${header()}
 ${footer()}`;
 }
 
+function contabilidadePj() {
+  const dores = [
+    'Escolher entre Simples Nacional e Lucro Presumido sem saber qual paga menos imposto',
+    'Notas fiscais, guias e prazos que vencem todo mês',
+    'Misturar o dinheiro da empresa com o pessoal, sem pró-labore definido',
+    'Contador que só responde depois de dias, ou só quando há problema'
+  ].map((d) => `<li>${esc(d)}</li>`).join('');
+  const ajuda = [
+    'Contabilidade mensal completa, com guias e obrigações em dia',
+    'Planejamento tributário: comparamos os regimes com os seus números',
+    'Apoio com emissão de notas fiscais e organização dos documentos',
+    'Pró-labore e distribuição de lucros dentro das regras',
+    'Atendimento direto por WhatsApp com um especialista'
+  ].map((a) => `<li>${icon.check}<span>${esc(a)}</span></li>`).join('');
+  const faqItems = [
+    { q: 'Quanto custa a contabilidade para PJ?', a: 'Depende do regime tributário, do faturamento e do volume de notas fiscais. Fale com um especialista no WhatsApp para receber uma proposta para a sua empresa.' },
+    { q: 'Vocês atendem empresas de São Paulo?', a: 'Sim. O atendimento é 100% online e atende empresas de São Paulo e de todo o Brasil, sem precisar ir a um escritório.' },
+    faqGeral[0],
+    faqGeral[3],
+    faqGeral[4]
+  ];
+  return `${head({
+    title: 'Contabilidade para PJ em São Paulo | Domiric Contábil',
+    desc: 'Contabilidade online para empresas PJ de São Paulo e de todo o Brasil: planejamento tributário, notas fiscais, pró-labore e atendimento direto por WhatsApp.',
+    slug: 'contabilidade-pj'
+  })}
+<body data-profession="contabilidade-pj">
+${header('Contabilidade online para empresas PJ', true)}
+<main>
+  <section class="hero hero-prof">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Domiric Contábil · 100% online</span>
+        <h1>Contabilidade para <em>empresas PJ</em> em São Paulo</h1>
+        <p class="lead">Contabilidade online para prestadores de serviço, profissionais liberais e pequenas empresas. Planejamento tributário, rotina mensal em dia e atendimento direto por WhatsApp.</p>
+        <ul class="check-list">
+          <li>${icon.check}Simples Nacional ou Lucro Presumido: comparamos com os seus números</li>
+          <li>${icon.check}Contabilidade mensal e apoio com notas fiscais</li>
+          <li>${icon.check}Especialista no WhatsApp, sem fila de espera</li>
+        </ul>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="${WA}" target="_blank" rel="noopener" data-loc="hero">Falar no WhatsApp</a>
+          <a class="btn btn-ghost" href="#contato">Receber contato</a>
+        </div>
+        <p class="micro">100% online · ${HOURS}</p>
+      </div>
+      <figure class="hero-photo"><img src="/hero-contador.jpg" alt="Contador sorrindo em escritório" width="992" height="1082" fetchpriority="high"></figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two-col">
+      <div>
+        <span class="eyebrow">O dia a dia</span>
+        <h2>O que costuma pesar para quem tem uma empresa PJ</h2>
+        <ul class="pain-list">${dores}</ul>
+      </div>
+      <div>
+        <span class="eyebrow">Como ajudamos</span>
+        <h2>Contabilidade que cabe na sua rotina</h2>
+        <ul class="help-list">${ajuda}</ul>
+        <a class="btn btn-primary" href="${WA}" target="_blank" rel="noopener" data-loc="ajuda">Conversar com um especialista</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">Como funciona</span><h2>Do diagnóstico à rotina em três passos</h2></div>
+      ${steps()}
+    </div>
+  </section>
+
+  <section id="duvidas" class="section">
+    <div class="wrap narrow">
+      <div class="section-head"><span class="eyebrow">Dúvidas frequentes</span><h2>Perguntas antes de falar com a gente</h2></div>
+      ${faq(faqItems)}
+      
+    </div>
+  </section>
+
+  ${contact(null, true)}
+</main>
+${footer(true)}`;
+}
+
 function write(rel, content) {
   const file = path.join(root, rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -338,7 +428,8 @@ function write(rel, content) {
 
 write('index.html', home());
 for (const p of professions) write(`${p.slug}/index.html`, professionPage(p));
+write('contabilidade-pj/index.html', contabilidadePj());
 
-const urls = ['', ...professions.map((p) => `${p.slug}/`)].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n');
+const urls = ['', 'contabilidade-pj/', ...professions.map((p) => `${p.slug}/`)].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n');
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
